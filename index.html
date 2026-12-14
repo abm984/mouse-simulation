@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101412">
+    <meta name="description" content="An interactive browser-based approximation of mouse vision and simple V1 receptive-field responses.">
+    <title>Mouse Vision Lab</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Mouse Vision Lab home">
+          <span class="brand-mark" aria-hidden="true">◉</span>
+          <span>Mouse Vision Lab</span>
+        </a>
+        <span class="github-link">100% client-side</span>
+      </header>
+
+      <section class="intro">
+        <p class="eyebrow">A visual neuroscience playground</p>
+        <h1>See the scene<br><em>through mouse eyes.</em></h1>
+        <p class="lede">Drive a dummy mouse around an arena, dive a hawk at it, and watch the world through its eyes and a bank of V1 Gabor filters. Or feed in your own image, video or webcam. Everything runs locally in this tab.</p>
+      </section>
+
+      <section class="workspace" aria-label="Mouse vision simulator">
+        <aside class="controls">
+          <div class="section-heading">
+            <span class="step">01</span>
+            <h2>Choose a stimulus</h2>
+          </div>
+          <label class="upload" for="media-input">
+            <span class="upload-icon" aria-hidden="true">＋</span>
+            <span><strong>Open image or video</strong>            <small>JPG, PNG, WebP, MP4, WebM</small></span>
+            <input id="media-input" type="file" accept="image/*,video/*">
+          </label>
+          <button id="arena-button" class="button secondary full" type="button">Back to dummy-mouse arena</button>
+          <div class="button-row">
+            <button id="webcam-button" class="button secondary" type="button">Use webcam</button>
+            <button id="stop-button" class="button icon-button" type="button" disabled aria-label="Stop webcam">■</button>
+          </div>
+          <p id="status" class="status" role="status" aria-live="polite">Dummy mouse is live — or load your own image, video or webcam.</p>
+
+          <div class="section-heading controls-heading">
+            <span class="step">02</span>
+            <h2>Tune the view</h2>
+          </div>
+          <label class="slider-label" for="acuity">
+            <span>Visual acuity <output id="acuity-value">0.5</output><small>cycles/degree</small></span>
+            <input id="acuity" type="range" min="0.15" max="1.5" step="0.05" value="0.5">
+          </label>
+          <label class="slider-label" for="uv-weight">
+            <span>UV-channel emphasis <output id="uv-value">55%</output></span>
+            <input id="uv-weight" type="range" min="0" max="100" step="1" value="55">
+          </label>
+          <label class="slider-label" for="gabor-angle">
+            <span>V1 neuron orientation <output id="angle-value">45°</output></span>
+            <input id="gabor-angle" type="range" min="0" max="165" step="15" value="45">
+          </label>
+          <label class="check-label">
+            <input id="show-fov" type="checkbox" checked>
+            <span>Show binocular field guide</span>
+          </label>
+          <div class="fact-card">
+            <span class="fact-icon" aria-hidden="true">◌</span>
+            <p><strong>Approximation, not a medical model.</strong> The false-color “UV” channel is estimated from visible blue intensity. A regular RGB camera cannot record ultraviolet light.</p>
+          </div>
+        </aside>
+
+        <div class="visuals">
+          <article class="view-card arena-card">
+            <div class="view-title">
+              <div><span class="view-index">0</span><h2>Dummy mouse arena</h2></div>
+              <span class="readout">LAYER 3 · virtual mouse</span>
+            </div>
+            <div class="arena-body">
+              <div class="arena-map-wrap">
+                <canvas id="arena-map" width="640" height="400" aria-label="Top-down view of the arena with the dummy mouse"></canvas>
+                <div id="arena-toast" class="arena-toast" role="status"></div>
+              </div>
+              <div class="arena-side">
+                <dl class="arena-stats">
+                  <dt>Behaviour</dt><dd id="arena-state">Exploring</dd>
+                  <dt>Sees</dt><dd id="arena-sees">nothing notable</dd>
+                  <dt>Looming</dt><dd id="arena-loom">0%</dd>
+                  <dt>Score</dt><dd id="arena-score">escaped 0 · caught 0 · cheese 0</dd>
+                </dl>
+                <div class="arena-raw-box">
+                  <canvas id="arena-raw" width="320" height="200" aria-label="Unfiltered scene for comparison"></canvas>
+                  <span>What a human would see from the same spot</span>
+                </div>
+                <div class="button-row">
+                  <button id="arena-dive" class="button secondary" type="button">Hawk dive (Space)</button>
+                  <button id="arena-reset" class="button secondary" type="button">Reset</button>
+                </div>
+                <div class="button-row">
+                  <button id="arena-cheese" class="button secondary" type="button">Move cheese</button>
+                  <button id="arena-add" class="button secondary" type="button">+ Obstacle</button>
+                  <button id="arena-remove" class="button secondary" type="button">−</button>
+                </div>
+                <label class="check-label"><input id="arena-auto" type="checkbox" checked><span>Autonomous mouse</span></label>
+                <label class="check-label"><input id="arena-random" type="checkbox"><span>Random hawk attacks</span></label>
+                <label class="check-label"><input id="arena-cones" type="checkbox" checked><span>Show eye fields on map</span></label>
+                <label class="slider-label" for="arena-fov">
+                  <span>Total visual field <output id="arena-fov-value">280°</output></span>
+                  <input id="arena-fov" type="range" min="120" max="340" step="10" value="280">
+                </label>
+              </div>
+            </div>
+            <div class="view-caption arena-help">
+              <span><b>Click</b> map: send mouse · <b>drag</b> mouse / cheese / obstacles / hawk · <b>double-click</b>: hawk dives there · <b>right-click</b> obstacle: remove</span>
+              <span><b>WASD / arrows</b>: drive · <b>drag the mouse-eye view</b> to turn its head</span>
+            </div>
+          </article>
+
+          <div class="view-grid">
+            <article class="view-card primary-view">
+              <div class="view-title">
+                <div><span class="view-index">A</span><h2>Mouse-eye view</h2></div>
+                <span class="live-indicator"><i></i> SIMULATED</span>
+              </div>
+              <div class="canvas-wrap">
+                <canvas id="mouse-canvas" width="640" height="400" aria-label="Simulated mouse vision"></canvas>
+                <div id="empty-state" class="empty-state">
+                  <span class="eye-glyph" aria-hidden="true">◉</span>
+                  <p>Your stimulus appears here</p>
+                  <small>Try a moving object against a bright background</small>
+                </div>
+              </div>
+              <div class="view-caption">
+                <span>Low detail · UV/green false color</span>
+                <span class="color-key"><i class="key-uv"></i> UV estimate <i class="key-green"></i> Green</span>
+              </div>
+            </article>
+            <article class="view-card">
+              <div class="view-title">
+                <div><span class="view-index">B</span><h2>V1 Gabor response</h2></div>
+                <span id="gabor-readout" class="readout">45° filter</span>
+              </div>
+              <div class="canvas-wrap gabor-wrap">
+                <canvas id="gabor-canvas" width="320" height="200" aria-label="Gabor receptive field response"></canvas>
+                <div id="gabor-empty" class="empty-state compact">
+                  <span class="eye-glyph" aria-hidden="true">⌁</span>
+                  <p>Waiting for stimulus</p>
+                </div>
+              </div>
+              <div class="view-caption">
+                <span>Oriented edge energy</span>
+                <span>Simple-cell approximation</span>
+              </div>
+            </article>
+          </div>
+
+          <article class="view-card v1-card">
+            <div class="view-title">
+              <div><span class="view-index">C</span><h2>Layer 2 · V1 population model</h2></div>
+              <span id="v1-readout" class="readout">waiting</span>
+            </div>
+            <div class="v1-grid">
+              <div class="v1-cell">
+                <canvas id="v1-map" width="320" height="200" aria-label="Orientation map. Click to pick a neuron."></canvas>
+                <span class="v1-cap">Preferred-orientation map (hue = orientation, bars = tuning). <b>Click to pick a neuron.</b></span>
+              </div>
+              <div class="v1-cell"><canvas id="v1-pop" width="320" height="200"></canvas></div>
+              <div class="v1-cell"><canvas id="v1-tuning" width="320" height="200"></canvas></div>
+              <div class="v1-cell"><canvas id="v1-trace" width="320" height="200"></canvas></div>
+            </div>
+            <div class="v1-controls">
+              <label class="slider-label" for="v1-sf">
+                <span>Neuron spatial frequency <output id="v1-sf-value">0.133 cpd</output></span>
+                <input id="v1-sf" type="range" min="0" max="2" step="1" value="1">
+              </label>
+              <label class="check-label"><input id="v1-norm" type="checkbox" checked><span>Divisive normalisation</span></label>
+              <span class="v1-cap">Preferred orientation = the “V1 filter angle” slider on the left (0° horizontal bars, 90° vertical).</span>
+            </div>
+            <div class="view-caption"><span>Quadrature Gabor pairs → complex-cell energy → normalisation → Poisson spikes</span><span>Teaching model, not fitted to Allen / Sensorium data</span></div>
+          </article>
+
+          <section class="signals">
+            <div class="section-heading">
+              <span class="step">03</span>
+              <h2>Motion &amp; field cues</h2>
+            </div>
+            <div class="signal-grid">
+              <article class="signal-card">
+                <div class="signal-heading"><span class="signal-icon">↗</span><h3>Looming cue</h3></div>
+                <div class="meter"><span id="loom-meter"></span></div>
+                <p id="loom-status">Waiting for motion</p>
+              </article>
+              <article class="signal-card field-card">
+                <div class="signal-heading"><span class="signal-icon">◎</span><h3>Visual field guide</h3></div>
+                <div class="field-diagram" aria-label="Schematic field of view, nearly 360 degrees with an approximately 40 degree binocular overlap">
+                  <span class="field-arc"></span><span class="head-dot"></span>
+                  <span class="field-label left">monocular</span><span class="field-label right">monocular</span>
+                  <span class="overlap-label">~40° overlap</span>
+                </div>
+                <p>Wide lateral view; forward overlap is limited.</p>
+              </article>
+            </div>
+            <p class="disclaimer">Looming readout is a simple dark-region growth heuristic, not a behavioral prediction. Field diagram is schematic; a single camera cannot synthesize unseen surroundings.</p>
+          </section>
+        </div>
+      </section>
+      <footer><span>Mouse Vision Lab <span class="footer-dot">·</span> An educational approximation</span><a href="README.md">Methods &amp; references</a></footer>
+    </main>
+    <video id="video-source" playsinline muted></video>
+    <script src="arena.js"></script>
+    <script src="v1.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

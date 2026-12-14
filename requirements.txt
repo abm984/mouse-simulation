@@ -1,0 +1,4 @@
+numpy
+scipy
+# optional, only for data/allen_loader.py:
+# allensdk
