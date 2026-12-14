@@ -15,7 +15,19 @@
           <span class="brand-mark" aria-hidden="true">◉</span>
           <span>Mouse Vision Lab</span>
         </a>
-        <span class="github-link">100% client-side</span>
+        <nav class="topnav" aria-label="Sections">
+          <a href="#arena" data-spy="arena">Arena</a>
+          <a href="#eye" data-spy="eye">Mouse eye</a>
+          <a href="#v1" data-spy="v1">V1 neurons</a>
+          <a href="#signals" data-spy="signals">Cues</a>
+          <a href="#connect" data-spy="connect">Contact</a>
+        </nav>
+        <div class="themes" role="group" aria-label="Colour theme">
+          <button type="button" class="swatch" data-theme="neon" title="Neon" aria-label="Neon theme"></button>
+          <button type="button" class="swatch" data-theme="sunset" title="Sunset" aria-label="Sunset theme"></button>
+          <button type="button" class="swatch" data-theme="ocean" title="Ocean" aria-label="Ocean theme"></button>
+          <button type="button" class="swatch" data-theme="forest" title="Forest" aria-label="Forest theme"></button>
+        </div>
       </header>
 
       <section class="intro">
@@ -69,7 +81,16 @@
         </aside>
 
         <div class="visuals">
-          <article class="view-card arena-card">
+          <article class="view-card arena-card" id="arena">
+            <div class="scenarios" role="group" aria-label="Quick scenarios">
+              <span class="scn-label">Try</span>
+              <button type="button" class="chip" data-scenario="behind">🦅 Hawk from behind</button>
+              <button type="button" class="chip" data-scenario="front">🦅 Hawk from front</button>
+              <button type="button" class="chip" data-scenario="cliff">🧊 Visual cliff</button>
+              <button type="button" class="chip" data-scenario="cheese">🧀 Cheese hunt</button>
+              <button type="button" class="chip" data-scenario="storm">⛈ Hawk storm</button>
+              <button type="button" class="chip" data-scenario="calm">☀ Calm</button>
+            </div>
             <div class="view-title">
               <div><span class="view-index">0</span><h2>Dummy mouse arena</h2></div>
               <span class="readout">LAYER 3 · virtual mouse</span>
@@ -114,7 +135,7 @@
             </div>
           </article>
 
-          <div class="view-grid">
+          <div class="view-grid" id="eye">
             <article class="view-card primary-view">
               <div class="view-title">
                 <div><span class="view-index">A</span><h2>Mouse-eye view</h2></div>
@@ -152,7 +173,7 @@
             </article>
           </div>
 
-          <article class="view-card v1-card">
+          <article class="view-card v1-card" id="v1">
             <div class="view-title">
               <div><span class="view-index">C</span><h2>Layer 2 · V1 population model</h2></div>
               <span id="v1-readout" class="readout">waiting</span>
@@ -177,7 +198,7 @@
             <div class="view-caption"><span>Quadrature Gabor pairs → complex-cell energy → normalisation → Poisson spikes</span><span>Teaching model, not fitted to Allen / Sensorium data</span></div>
           </article>
 
-          <section class="signals">
+          <section class="signals" id="signals">
             <div class="section-heading">
               <span class="step">03</span>
               <h2>Motion &amp; field cues</h2>
@@ -202,9 +223,23 @@
           </section>
         </div>
       </section>
+      <section class="connect" id="connect" aria-label="Contact">
+        <div class="connect-intro">
+          <p class="eyebrow">Built by</p>
+          <h2>Abdullah Bin Masood</h2>
+          <p>Currently working at Shaukat Khanum Memorial Cancer Hospital &amp; Research Center. Questions, feedback or collaboration ideas about this project? Get in touch through any of these.</p>
+        </div>
+        <div class="connect-links">
+          <a class="connect-card" href="https://github.com/abm984" target="_blank" rel="noopener noreferrer"><b>GitHub</b><span>github.com/abm984</span></a>
+          <a class="connect-card" href="https://www.linkedin.com/in/abm984" target="_blank" rel="noopener noreferrer"><b>LinkedIn</b><span>linkedin.com/in/abm984</span></a>
+          <a class="connect-card" href="https://www.credly.com/users/abdullah-bin-masood.7d614c9e" target="_blank" rel="noopener noreferrer"><b>Credly</b><span>Certifications &amp; badges</span></a>
+          <a class="connect-card" href="https://www.instagram.com/idk_but_stardust_https/" target="_blank" rel="noopener noreferrer"><b>Instagram</b><span>@idk_but_stardust_https</span></a>
+        </div>
+      </section>
       <footer><span>Mouse Vision Lab <span class="footer-dot">·</span> An educational approximation</span><a href="README.md">Methods &amp; references</a></footer>
     </main>
     <video id="video-source" playsinline muted></video>
+    <script src="ui.js"></script>
     <script src="arena.js"></script>
     <script src="v1.js"></script>
     <script src="app.js"></script>

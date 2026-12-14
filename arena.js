@@ -362,7 +362,7 @@
     const c = mctx, m = mouse, fov = fovRad();
     c.clearRect(0, 0, map.width, map.height);
     for (let gx = 0; gx < AW; gx += 1) for (let gy = 0; gy < AH; gy += 1) {
-      c.fillStyle = (gx + gy) & 1 ? "#1b221d" : "#171d19"; c.fillRect(P(gx), P(gy), PX, PX);
+      c.fillStyle = (gx + gy) & 1 ? "#171a3a" : "#12142e"; c.fillRect(P(gx), P(gy), PX, PX);
     }
     // cliff
     c.fillStyle = "#06080d"; c.fillRect(P(cliff.x), P(cliff.y), P(cliff.w), P(cliff.h));
@@ -380,18 +380,18 @@
     // vision cones
     if (el.cones.checked) {
       const hx = P(m.x + Math.cos(m.a) * 0.18), hy = P(m.y + Math.sin(m.a) * 0.18), R = P(4.2);
-      c.fillStyle = "rgba(184,157,255,.15)"; c.beginPath(); c.moveTo(hx, hy); c.arc(hx, hy, R, m.a - fov / 2, m.a + BINOC / 2); c.closePath(); c.fill();
-      c.fillStyle = "rgba(183,238,117,.13)"; c.beginPath(); c.moveTo(hx, hy); c.arc(hx, hy, R, m.a - BINOC / 2, m.a + fov / 2); c.closePath(); c.fill();
+      c.fillStyle = "rgba(176,110,255,.24)"; c.beginPath(); c.moveTo(hx, hy); c.arc(hx, hy, R, m.a - fov / 2, m.a + BINOC / 2); c.closePath(); c.fill();
+      c.fillStyle = "rgba(34,228,255,.2)"; c.beginPath(); c.moveTo(hx, hy); c.arc(hx, hy, R, m.a - BINOC / 2, m.a + fov / 2); c.closePath(); c.fill();
       c.strokeStyle = "rgba(237,242,235,.25)"; c.beginPath(); c.moveTo(hx, hy); c.arc(hx, hy, R, m.a + fov / 2, m.a - fov / 2 + 2 * Math.PI); c.closePath();
       c.setLineDash([2, 5]); c.stroke(); c.setLineDash([]);
       c.fillStyle = "rgba(237,242,235,.55)"; c.fillText("blind spot", hx - Math.cos(m.a) * P(1.3) - 24, hy - Math.sin(m.a) * P(1.3));
     }
     // trail
-    c.strokeStyle = "rgba(183,238,117,.28)"; c.lineWidth = 2; c.beginPath();
+    c.strokeStyle = "rgba(34,228,255,.45)"; c.lineWidth = 2; c.beginPath();
     m.trail.forEach((p, i) => (i ? c.lineTo(P(p[0]), P(p[1])) : c.moveTo(P(p[0]), P(p[1])))); c.stroke(); c.lineWidth = 1;
     // target
     if (m.target && m.state !== "flee") {
-      c.strokeStyle = "#b7ee75"; c.beginPath(); c.arc(P(m.target.x), P(m.target.y), 7 + 2 * Math.sin(clock * 6), 0, 7); c.stroke();
+      c.strokeStyle = "#ff3d9a"; c.lineWidth = 2; c.beginPath(); c.arc(P(m.target.x), P(m.target.y), 7 + 2 * Math.sin(clock * 6), 0, 7); c.stroke();
     }
     // obstacles + cheese
     for (const o of obstacles) { c.fillStyle = `rgb(${o.c})`; c.beginPath(); c.arc(P(o.x), P(o.y), P(o.r), 0, 7); c.fill(); }
@@ -510,5 +510,28 @@
   el.auto.addEventListener("change", () => { mouse.target = null; mouse.state = el.auto.checked ? "explore" : "manual"; });
 
   reset();
-  window.MouseArena = { canvas: view, step, active: false };
+  function scenario(name) {
+    const m = mouse;
+    const at = (d) => ({ x: clamp(m.x + Math.cos(m.a) * d, 1, AW - 1), y: clamp(m.y + Math.sin(m.a) * d, 1, AH - 1) });
+    if (m.state === "caught") return;
+    if (name === "behind" || name === "front") {
+      const p = at(name === "behind" ? -5 : 5);
+      if (hawk.mode !== "idle") { hawk.mode = "idle"; hawk.z = 8; }
+      hawk.x = hawk.px = p.x; hawk.y = hawk.py = p.y; hawk.z = 8;
+      startDive();
+      toast(name === "behind" ? "Attack from the blind spot…" : "Attack from the front…");
+    } else if (name === "cliff") {
+      reset(); m.x = 9.4; m.y = 7.6; m.a = 0; el.auto.checked = true;
+      m.state = "goto"; m.target = { x: 14, y: 7.6 }; toast("Sending the mouse across the visual cliff…");
+    } else if (name === "cheese") {
+      m.x = home.x + 0.3; m.y = home.y - 1.2; m.a = Math.PI / 2; el.auto.checked = true; m.state = "explore"; m.target = null;
+      const s = freeSpot(0.3); cheese.x = s.x; cheese.y = s.y; toast("Cheese hunt: it must turn and spot it");
+    } else if (name === "storm") {
+      el.auto.checked = true; el.random.checked = true; nextHawk = clock + 0.5; toast("Hawk storm: random attacks on");
+    } else if (name === "calm") {
+      el.random.checked = false; toast("Hawk storm off");
+    }
+  }
+
+  window.MouseArena = { canvas: view, step, active: false, scenario };
 })();
